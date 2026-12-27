@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+*.log
+logs
+coverage
+tests
+scripts
+postgres-data
+redis-data
+.DS_Store
