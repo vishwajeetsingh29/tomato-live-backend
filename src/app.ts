@@ -27,6 +27,20 @@ export function createApp(): Express {
 
   app.use(express.json({ limit: '1mb' }));
 
+  app.get('/', (req, res) => {
+    if (req.headers.accept?.includes('text/html')) {
+      res.redirect(302, '/api/docs');
+      return;
+    }
+    res.status(200).json({
+      status: 'ok',
+      service: 'tomato-live-api',
+      health: '/health',
+      docs: '/api/docs',
+      openapi: '/api/docs.json',
+    });
+  });
+
   app.get('/health', (_req, res) => {
     res.status(200).json({
       status: 'ok',
