@@ -25,7 +25,9 @@ export function getBullMqConnectionOptions() {
   return {
     host: parsed.hostname || '127.0.0.1',
     port: Number(parsed.port || 6379),
+    username: parsed.username || undefined,
     password: parsed.password || undefined,
+    tls: parsed.protocol === 'rediss:' ? {} : undefined,
     maxRetriesPerRequest: null,
   };
 }

@@ -185,6 +185,19 @@ docker system df
 
 ## 8. Deployment & Resource Tuning
 
+### Render Blueprint Deployment (Cloud)
+This repository includes [render.yaml](file:///Users/vishwajeetsingh/Desktop/hackothon/render.yaml) and `.node-version` (`22`) for 1-click deployment on Render:
+1. Open the Render Dashboard → **New + → Blueprint**.
+2. Connect `vishwajeetsingh29/tomato-live-backend` (`main` branch).
+3. Render automatically reads `render.yaml` and provisions:
+   - `tomato-live-db`: Managed PostgreSQL (`tomato_live`)
+   - `tomato-live-redis`: Managed Key Value / Redis (`maxmemoryPolicy: noeviction`, internal private network only)
+   - `tomato-live-api`: Web Service (`npx prisma migrate deploy && npm run start`, health check `/health`)
+   - `tomato-live-worker`: Background Worker (`npm run start:worker`, `plan: starter`)
+4. Optionally add `LLM_API_KEY` if using an external OpenAI/Gemini endpoint for `/api/support/ask` (otherwise deterministic fallback runs automatically).
+5. **Free-Tier Option**: Render background workers (`type: worker`) require a paid Starter plan. If deploying strictly on Render's free tier (`web` + `keyvalue` + `postgres`), deploy without the worker service and set `ENABLE_IN_PROCESS_WORKER=true` on `tomato-live-api`.
+
+### Docker Compose Deployment (Local / VPS)
 - **Single Multi-Stage Image**: `Dockerfile` builds TypeScript and production `node_modules` without dev tools/compilers in the final `node:22-alpine` runner image (`api` and `worker` share `tomato-live:latest`).
 - **Conservative Container Caps** (`docker-compose.yml`):
   - `postgres`: `512m` (`shared_buffers=128MB`, `max_connections=50`)

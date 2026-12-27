@@ -8,6 +8,10 @@ export const openApiSpec = {
   },
   servers: [
     {
+      url: '/',
+      description: 'Current server host',
+    },
+    {
       url: 'http://localhost:3000',
       description: 'Local / Docker Compose API',
     },

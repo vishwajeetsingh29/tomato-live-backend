@@ -21,6 +21,10 @@ const envSchema = z.object({
   RIDER_OFFLINE_SECONDS: z.coerce.number().int().positive().default(60),
   AVERAGE_RIDER_SPEED_KMH: z.coerce.number().positive().default(25),
   WORKER_CONCURRENCY: z.coerce.number().int().positive().default(1),
+  ENABLE_IN_PROCESS_WORKER: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(1000),
   RIDER_SWEEP_INTERVAL_MS: z.coerce.number().int().positive().default(15000),
   ENABLE_EVAL_HOOKS: z

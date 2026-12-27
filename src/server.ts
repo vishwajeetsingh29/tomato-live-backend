@@ -5,16 +5,27 @@ import { disconnectPrisma } from './database/prisma';
 import { disconnectRedis } from './database/redis';
 import { closeDispatchQueue } from './queues/dispatch.queue';
 import { sseManager } from './realtime/sse.manager';
+import { startDispatchWorker, type RunningDispatchWorker } from './workers/dispatch.worker';
 
 const app = createApp();
+let inProcessWorker: RunningDispatchWorker | null = null;
 
 const server = app.listen(env.PORT, () => {
   logger.info('Tomato Live API listening', { port: env.PORT, env: env.NODE_ENV });
+  if (env.ENABLE_IN_PROCESS_WORKER) {
+    inProcessWorker = startDispatchWorker(env.WORKER_CONCURRENCY);
+    logger.info('In-process dispatch worker enabled', {
+      concurrency: env.WORKER_CONCURRENCY,
+    });
+  }
 });
 
 async function shutdown(signal: string): Promise<void> {
   logger.info('Shutting down API server', { signal });
   server.close(async () => {
+    if (inProcessWorker) {
+      await inProcessWorker.stop();
+    }
     await Promise.allSettled([
       sseManager.close(),
       closeDispatchQueue(),
