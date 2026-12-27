@@ -10,7 +10,7 @@ import { startDispatchWorker, type RunningDispatchWorker } from './workers/dispa
 const app = createApp();
 let inProcessWorker: RunningDispatchWorker | null = null;
 
-const server = app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, '0.0.0.0', () => {
   logger.info('Tomato Live API listening', { port: env.PORT, env: env.NODE_ENV });
   if (env.ENABLE_IN_PROCESS_WORKER) {
     inProcessWorker = startDispatchWorker(env.WORKER_CONCURRENCY);

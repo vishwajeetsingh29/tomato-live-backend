@@ -19,13 +19,11 @@ services:
     plan: free
     region: oregon
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm run start
+    startCommand: (npx prisma migrate deploy || (sleep 5 && npx prisma migrate deploy)) && NODE_OPTIONS="--max-old-space-size=384" npm run start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=384
       - key: LOG_LEVEL
         value: info
       - key: DATABASE_URL

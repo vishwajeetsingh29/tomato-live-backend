@@ -46,6 +46,9 @@ export function getDispatchQueue(): Queue {
         removeOnFail: { count: 200 },
       },
     });
+    dispatchQueue.on('error', (err) => {
+      logger.error('Dispatch queue error', { error: err.message });
+    });
   }
   return dispatchQueue;
 }

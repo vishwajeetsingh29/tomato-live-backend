@@ -63,6 +63,12 @@ export function startDispatchWorker(concurrency = env.WORKER_CONCURRENCY): Runni
     });
   });
 
+  worker.on('error', (err) => {
+    logger.error('Dispatch worker Redis error', {
+      error: err.message,
+    });
+  });
+
   let outboxBusy = false;
   const outboxTimer = setInterval(() => {
     if (outboxBusy) return;
